@@ -8,7 +8,7 @@ Ono began as a two-player terminal game in C++. This version keeps its rules and
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22.18 or newer.
+You need [Node.js](https://nodejs.org) 22.18 to 24.
 
 ```bash
 npm install

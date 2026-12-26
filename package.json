@@ -5,7 +5,7 @@
   "description": "An online card game for 2 to 6 players around one table",
   "type": "module",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.18 <25"
   },
   "scripts": {
     "dev": "vite",
