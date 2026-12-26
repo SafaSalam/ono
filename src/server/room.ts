@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { Color } from '../shared/cards.ts';
-import type { Result, ServerMessage, TableEvent, View, Who } from '../shared/protocol.ts';
+import {
+  COIN_MS, type Result, type ServerMessage, type TableEvent, TURN_MS, type View, type Who,
+} from '../shared/protocol.ts';
 import {
   deal, draw, type Game, pass, play, type Random, removePlayer, RuleError, sayOno, SEATS, skipAway,
 } from './game.ts';
@@ -26,14 +28,18 @@ export class Room {
   readonly people = new Map<string, Person>();
   emptySince: number | null = null;
   private readonly random: Random;
+  private readonly clock: () => number;
   private game: Game | null = null;
   private result: Result | null = null;
   private eventId = 0;
   private event: TableEvent = { kind: 'opened' };
+  private turnId = 0;
+  private deadline = 0;
 
-  constructor(code: string, random: Random) {
+  constructor(code: string, random: Random, clock: () => number = Date.now) {
     this.code = code;
     this.random = random;
+    this.clock = clock;
   }
 
   join(name: string, send: Send): Person {
@@ -60,16 +66,16 @@ export class Room {
     return person;
   }
 
-  disconnect(person: Person, now: number): void {
+  disconnect(person: Person): void {
     person.send = null;
-    person.lostAt = now;
-    if (![...this.people.values()].some((p) => p.send)) this.emptySince = now;
+    person.lostAt = this.clock();
+    if (![...this.people.values()].some((p) => p.send)) this.emptySince = this.clock();
     this.update();
   }
 
-  leave(person: Person, now: number): void {
+  leave(person: Person): void {
     this.remove(person);
-    if (![...this.people.values()].some((p) => p.send)) this.emptySince = now;
+    if (![...this.people.values()].some((p) => p.send)) this.emptySince = this.clock();
     this.update();
   }
 
@@ -79,7 +85,9 @@ export class Room {
     this.log({ kind: 'left', who: who(person) });
     if (this.game && !this.result) {
       const name = this.namer();
+      const turn = this.game.turn;
       removePlayer(this.game, person.seat);
+      if (this.game.turn !== turn) this.newTurn();
       this.finish(name, true);
     }
   }
@@ -99,6 +107,7 @@ export class Room {
     const seats = [...this.people.values()].filter((p) => p.seat >= 0).map((p) => p.seat);
     this.game = deal(seats.sort((a, b) => a - b), this.random);
     this.result = null;
+    this.newTurn(COIN_MS);
     this.log({ kind: 'started', who: who(this.at(this.game.turn)!), card: this.game.top });
     this.update();
   }
@@ -107,6 +116,7 @@ export class Room {
     const game = this.current(person);
     const done = play(game, person.seat, card, color, this.random);
     const name = this.namer();
+    this.newTurn();
     this.log({
       kind: 'played',
       who: who(person),
@@ -129,6 +139,7 @@ export class Room {
 
   pass(person: Person): void {
     pass(this.current(person), person.seat);
+    this.newTurn();
     this.log({ kind: 'passed', who: who(person) });
     this.update();
   }
@@ -146,8 +157,9 @@ export class Room {
     this.update();
   }
 
-  /** Frees the places of people who have been gone too long, and skips their turns. */
-  tick(now: number): void {
+  /** Frees the places of people who have been gone too long, and ends turns that run out. */
+  tick(): void {
+    const now = this.clock();
     const gone = (p: Person) => !p.send && now - p.lostAt >= GRACE_MS;
     const running = this.game && !this.result;
     let changed = false;
@@ -160,9 +172,17 @@ export class Room {
     if (running && [...this.people.values()].some((p) => p.seat >= 0 && p.send)) {
       for (let p = this.at(this.game!.turn); p && gone(p); p = this.at(this.game!.turn)) {
         skipAway(this.game!);
+        this.newTurn();
         this.log({ kind: 'away', who: who(p) });
         changed = true;
       }
+      if (now >= this.deadline) {
+        this.timeOut();
+        changed = true;
+      }
+    } else if (running) {
+      // Nobody is here to play, so the clock waits for someone to come back.
+      this.deadline = now + TURN_MS;
     }
     if (changed) this.update();
   }
@@ -190,9 +210,26 @@ export class Room {
       game: g && !this.result ? {
         turn: g.turn, dir: g.dir, top: g.top, color: g.color, drawn: g.drawn,
         hand: mine?.cards ?? [], saidOno: mine?.saidOno ?? false,
+        turnId: this.turnId, msLeft: Math.max(0, this.deadline - this.clock()),
       } : null,
       result: this.result,
     };
+  }
+
+  /** Gives the player on turn a full clock. */
+  private newTurn(wait = 0): void {
+    this.turnId++;
+    this.deadline = this.clock() + wait + TURN_MS;
+  }
+
+  private timeOut(): void {
+    const game = this.game!;
+    const person = this.at(game.turn)!;
+    const drew = !game.drawn;
+    if (drew) draw(game, person.seat, this.random);
+    pass(game, person.seat);
+    this.newTurn();
+    this.log({ kind: 'timeout', who: who(person), drew });
   }
 
   private current(person: Person): Game {
