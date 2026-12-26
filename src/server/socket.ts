@@ -37,8 +37,8 @@ export function attachTables(server: Server, lounge = new Lounge()): () => void 
     const stand = (left: boolean) => {
       // Someone who reopened the table elsewhere is no longer ours to remove.
       if (place && place.person.send === send) {
-        if (left) place.room.leave(place.person, Date.now());
-        else place.room.disconnect(place.person, Date.now());
+        if (left) place.room.leave(place.person);
+        else place.room.disconnect(place.person);
       }
       place = null;
     };
@@ -103,7 +103,7 @@ export function attachTables(server: Server, lounge = new Lounge()): () => void 
     });
   }
 
-  const ticking = setInterval(() => lounge.tick(Date.now()), 1000);
+  const ticking = setInterval(() => lounge.tick(), 1000);
   const pinging = setInterval(() => {
     for (const ws of sockets.clients) {
       if (!alive.has(ws)) ws.terminate();

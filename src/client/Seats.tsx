@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { SeatView, View } from '../shared/protocol.ts';
+import { TimeRing } from './Clock.tsx';
 import { cardsLeft } from './text.ts';
 
 const CUSHIONS = ['#c8553d', '#3f7f82', '#d99a2b', '#6c4a8f', '#6f8a4a', '#355c8c'];
@@ -44,7 +45,7 @@ export function Seats({ view, onSit }: { view: View; onSit: (seat: number) => vo
       const active = view.game?.turn === seat;
       return (
         <div key={seat} className={`seat${active ? ' active' : ''}${who.away ? ' is-away' : ''}`} style={place}>
-          {chair}<Sitter who={who} name={seat === view.me ? 'You' : who.name} />
+          {chair}{active && <TimeRing key={view.game!.turnId} game={view.game!} />}<Sitter who={who} name={seat === view.me ? 'You' : who.name} />
         </div>
       );
     }

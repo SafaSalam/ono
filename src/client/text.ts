@@ -14,6 +14,10 @@ export function describe(event: TableEvent, me: number): string {
     case 'drew': return `${name(event.who)} drew a card.`;
     case 'passed': return `${name(event.who)} passed.`;
     case 'away': return `${event.who.name} is away, so their turn was skipped.`;
+    case 'timeout':
+      return event.drew
+        ? `${name(event.who)} ran out of time, drew a card and passed.`
+        : `${name(event.who)} ran out of time and passed.`;
     case 'started': return `The first card is ${cardName(event.card)}.`;
     case 'played': {
       const { who, card, color, pickedUp, skipped, reversed, forgotOno } = event;

@@ -26,6 +26,7 @@ Open http://localhost:5173. To try it alone, open the table link in a second tab
 - **Wild**: play it any time and pick the colour.
 - **Wild draw four**: pick the colour, and the next player picks up 4 cards.
 - No match? Draw one card. Then play or pass.
+- You have 30 seconds a turn. Run out, and you draw a card and pass.
 - Say ONO before you play your second-last card, or pick up 2 cards.
 
 ## How it works
@@ -39,7 +40,7 @@ Open http://localhost:5173. To try it alone, open the table link in a second tab
 
 The server deals the cards and checks every move. Each player is only sent their own hand.
 
-If you refresh or lose connection, you keep your seat. After a minute away, your turns are skipped until you come back. An empty table closes after 5 minutes.
+If you refresh or lose connection, you keep your seat. After a minute away, your turns are skipped straight away until you come back. An empty table closes after 5 minutes.
 
 ## Check it
 

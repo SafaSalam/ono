@@ -59,6 +59,7 @@ export function HowToPlay({ onClose }: { onClose: () => void }) {
         <li><CardBack /><span><strong>No match?</strong>Draw one card. Still stuck? Pass your turn.</span></li>
       </ul>
       <p><strong>Say ONO before you play your second-last card.</strong> Forget, and you pick up 2 cards.</p>
+      <p className="timing"><strong>You have 30 seconds a turn.</strong> Run out, and you draw a card and pass.</p>
       <button type="button" className="button ink" onClick={onClose}>Got it</button>
     </Dialog>
   );

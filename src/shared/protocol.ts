@@ -28,6 +28,8 @@ export interface Who {
 export type TableEvent =
   | { kind: 'opened' }
   | { kind: 'sat' | 'left' | 'drew' | 'passed' | 'away'; who: Who }
+  /** Time ran out; `drew` is false when they had already drawn this turn. */
+  | { kind: 'timeout'; who: Who; drew: boolean }
   | { kind: 'started'; who: Who; card: Card }
   | {
       kind: 'played';
@@ -67,6 +69,10 @@ export interface GameView {
   drawn: boolean;
   hand: Card[];
   saidOno: boolean;
+  /** Changes with every new turn, even when the same player goes again. */
+  turnId: number;
+  /** Time left when this was sent. A length, not a moment, so clocks need not agree. */
+  msLeft: number;
 }
 
 export interface Result {
@@ -76,6 +82,9 @@ export interface Result {
   rest: (Who & { count: number })[];
 }
 
+export const TURN_MS = 30_000;
+/** How long the coin shows who goes first. The first turn starts after it. */
+export const COIN_MS = 2400;
 export const MAX_NAME = 12;
 export const CODE_LETTERS = 'BCDFGHJKLMNPQRSTVWXZ';
 export const cleanCode = (text: string): string => text.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
