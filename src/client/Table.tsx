@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { type Card as CardData, cardName, matches, needed } from '../shared/cards.ts';
-import type { GameView, View } from '../shared/protocol.ts';
+import { COIN_MS, type GameView, type View } from '../shared/protocol.ts';
 import bowl from './assets/bowl.svg';
 import mug from './assets/mug.svg';
 import plate from './assets/plate.svg';
 import { Card, CardBack } from './Card.tsx';
+import { Countdown } from './Clock.tsx';
 import { type Connection, inviteLink } from './connection.ts';
 import { ConfirmLeave, HowToPlay, PickColor } from './Dialogs.tsx';
 import { Seats } from './Seats.tsx';
 import { news } from './text.ts';
-
-const COIN_MS = 2400;
 
 /** True for a moment after a game starts, while the coin shows who goes first. */
 function useCoin(view: View): boolean {
@@ -78,11 +77,12 @@ export function Table({ connection, view, problem }: { connection: Connection; v
   const { game, me, seats } = view;
   const coin = useCoin(view);
   const [dialog, setDialog] = useState<'rules' | 'leave' | null>(null);
-  const [wild, setWild] = useState<number | null>(null);
+  // Tied to the turn, so the picker does not come back if time runs out while it is open.
+  const [wild, setWild] = useState<{ card: number; turnId: number } | null>(null);
   const seated = seats.filter(Boolean).length;
   const mine = !!game && game.turn === me;
   const inGame = !!game && me >= 0;
-  const pickingFor = mine && game.hand.some((k) => k.id === wild) ? wild : null;
+  const pickingFor = mine && wild?.turnId === game.turnId ? wild.card : null;
   const onTurn = game && seats[game.turn];
   const note = problem ?? news(view);
 
@@ -92,7 +92,7 @@ export function Table({ connection, view, problem }: { connection: Connection; v
     if (!matches(card, game.top, game.color)) {
       return connection.complain(`Your ${cardName(card)} doesn't match. You need ${needed(game.top, game.color)}.`);
     }
-    if (card.c === 'W') return setWild(card.id);
+    if (card.c === 'W') return setWild({ card: card.id, turnId: game.turnId });
     connection.send({ t: 'play', card: card.id });
   };
   const drawOrPass = () => connection.send({ t: game?.drawn ? 'pass' : 'draw' });
@@ -144,7 +144,10 @@ export function Table({ connection, view, problem }: { connection: Connection; v
         <section className="mine" aria-label={inGame ? 'Your cards' : 'Game news'}>
           <div className="turn">
             <div>
-              <strong>{mine ? 'Your turn' : `${onTurn?.name} is playing`}</strong>
+              <div className="whose">
+                <strong>{mine ? 'Your turn' : `${onTurn?.name} is playing`}</strong>
+                <Countdown key={game.turnId} game={game} />
+              </div>
               <p aria-live="polite">{note}</p>
               {!inGame && <p>You're watching. You can take a seat when this game ends.</p>}
             </div>

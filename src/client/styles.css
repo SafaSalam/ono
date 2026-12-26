@@ -249,7 +249,9 @@ input::placeholder { color: #6f6180; opacity: 1; }
   box-shadow: 0 3px 6px rgb(20 8 2 / .45);
 }
 .empty .plate, .active .plate { background: #fff; color: var(--ink); }
-.active .person { background: #fff; color: var(--ink); box-shadow: 0 0 0 4px var(--yellow), 0 0 34px 16px rgb(255 214 130 / .9); }
+.active .person { background: #fff; color: var(--ink); box-shadow: 0 0 34px 16px rgb(255 214 130 / .9); }
+.ring { position: absolute; top: 5px; width: 70px; height: 70px; overflow: visible; transform: rotate(-90deg); fill: none; stroke: #7a4a10; stroke-width: 7; }
+.ring .left { stroke: var(--yellow); stroke-dasharray: 100; animation: drain linear both; }
 .is-away .person { border-style: dashed; background: #6b5f78; color: #fff; }
 .away { font-weight: 500; }
 .count { min-width: 20px; padding: 3px 2px; border: 2px solid currentColor; border-radius: 5px; font-size: 13px; text-align: center; }
@@ -261,7 +263,10 @@ input::placeholder { color: #6f6180; opacity: 1; }
 .mine { display: flex; flex-direction: column; gap: 14px; }
 .turn { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 72px; }
 .turn > div:first-child { flex: 1; min-width: 0; max-width: 620px; }
+.whose { display: flex; align-items: center; gap: 12px; }
 .turn strong { font-size: 21px; }
+.countdown { padding: 3px 10px; border: 2px solid currentColor; border-radius: 14px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.countdown.hurry { border-color: var(--yellow); background: var(--yellow); color: var(--ink); }
 .turn p { margin-top: 3px; line-height: 1.35; }
 .turn .buttons { flex: none; max-width: 60%; justify-content: flex-end; gap: 10px; }
 .turn .button { padding: 12px 20px; }
@@ -287,6 +292,7 @@ dialog h2 { font-size: 36px; margin-bottom: 14px; }
 .rules li { display: flex; align-items: center; gap: 14px; }
 .rules li .card { flex: none; width: 50px; }
 .rules li strong { display: block; }
+.rules .timing { margin-top: 8px; }
 .rules .button { margin-top: 22px; }
 
 @media (max-width: 760px) {
@@ -302,6 +308,7 @@ dialog h2 { font-size: 36px; margin-bottom: 14px; }
   .stage { flex-basis: 330px; }
   .chair { width: 66px; height: 66px; }
   .person { top: 8px; width: 46px; height: 46px; font-size: 22px; }
+  .ring { top: 1px; width: 60px; height: 60px; }
   .plate { padding-block: 5px; }
   .mat { padding-block: 14px 16px; }
   .deck { width: 48px; }
@@ -311,6 +318,7 @@ dialog h2 { font-size: 36px; margin-bottom: 14px; }
   .turn { min-height: 60px; }
   .hand { --card: 74px; }
 }
+@keyframes drain { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 100; } }
 @keyframes flip { from { transform: rotateX(1080deg) translateY(-60px); } }
 @keyframes arrive { from { transform: translateY(-30px) scale(.7); } }
 @media (prefers-reduced-motion: reduce) {
