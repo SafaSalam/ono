@@ -1,5 +1,11 @@
 # Ono
 
+[![CI](https://github.com/SafaSalam/ono/actions/workflows/ci.yml/badge.svg)](https://github.com/SafaSalam/ono/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![WebSocket](https://img.shields.io/badge/WebSocket-010101)
+
 An online card game for 2 to 6 players around one table. Open a table, share the link, take a seat and play. It works on computers and phones.
 
 ![A game of Ono in progress](docs/table.jpg)
